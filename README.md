@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD040 -->
+
 # tuitube
 
 A small terminal UI for searching YouTube, playing results in mpv, and
@@ -56,7 +58,7 @@ make install CONFIG_DIR=/etc/xdg
 
 ## Usage
 
-```sh
+```
 tuitube <query>                      # search and play
 tuitube -s|--search <query>          # same as above
 tuitube -h|--history [filter]        # pick from saved history
