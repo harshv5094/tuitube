@@ -16,7 +16,7 @@ fi
 
 usage() {
   printf "%b\n" \
-    "Usage: tuitube <query>" \
+    "Usage: tuitube <query|url>" \
     "       tuitube -s|--search <query>" \
     "       tuitube -h|--history [filter]" \
     "       tuitube -d|--download <query|url> [-p|--path]" \
@@ -87,6 +87,13 @@ while [[ $# -gt 0 ]]; do
 done
 
 query="${query_parts[*]}"
+
+# A URL skips the fzf search entirely.
+is_direct_url() {
+  [[ $1 =~ ^https?:// ]] ||
+    [[ $1 =~ ^(www\.)?(m\.|music\.)?youtube\.com/ ]] ||
+    [[ $1 =~ ^youtu\.be/ ]]
+}
 
 if [[ $choose_path == true && $download != true ]]; then
   printf 'Error: --path requires --download.\n' >&2
@@ -295,10 +302,12 @@ if [[ $mode == history ]]; then
   video_title=${selected%%$'\t'*}
   video_url=${selected##*$'\t'}
 else
-  # A direct URL only skips search when downloading.
-  if [[ $download == true && $query =~ ^https?:// ]]; then
-    video_title="$query"
+  # A direct URL skips search for playback as well as download.
+  if is_direct_url "$query"; then
     video_url="$query"
+    [[ $video_url =~ ^https?:// ]] || video_url="https://$video_url"
+    video_title=$(yt-dlp --get-title --no-warnings --no-playlist "$video_url" 2>/dev/null)
+    [[ -n $video_title ]] || video_title="$video_url"
   else
     selected=$(select_search_result) || exit 1
     if [[ -z $selected ]]; then
