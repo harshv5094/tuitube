@@ -145,7 +145,7 @@ search_youtube() {
   local search_query="$1"
   yt-dlp "ytsearch6:${search_query}" \
     --flat-playlist \
-    --print "%(id)s|%(title)s|%(channel)s|%(duration_string)s" \
+    --print $'%(id)s\t%(title)s\t%(channel)s\t%(duration_string)s' \
     --playlist-end 6 \
     --skip-download \
     --quiet
@@ -190,7 +190,7 @@ select_search_result() {
   fi
 
   printf '%s\n' "$results" | fzf \
-    --delimiter '|' \
+    --delimiter '\t' \
     --with-nth 2 \
     --preview 'printf "%b\n" "URL: https://youtube.com/watch?v={1}\nTitle: {2}\nChannel: {3}\nDuration: {4}"' \
     --preview-window 'bottom' \
@@ -304,8 +304,8 @@ else
       exit 0
     fi
 
-    video_id=$(printf '%s\n' "$selected" | cut -d'|' -f1)
-    video_title=$(printf '%s\n' "$selected" | cut -d'|' -f2)
+    video_id=$(printf '%s\n' "$selected" | cut -f1)
+    video_title=$(printf '%s\n' "$selected" | cut -f2)
     video_url="https://youtube.com/watch?v=${video_id}"
   fi
 fi
