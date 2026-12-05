@@ -88,4 +88,4 @@ The `mpv/` directory is copied to `~/.config/mpv` and contains:
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [BSD 3-Clause License](LICENSE).
