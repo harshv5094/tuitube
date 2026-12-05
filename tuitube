@@ -114,6 +114,7 @@ for application in "${dependency_list[@]}"; do
   fi
 done
 
+# Banner
 cat <<'EOF'
 
 ████████╗██╗   ██╗██╗████████╗██╗   ██╗██████╗ ███████╗
@@ -121,8 +122,7 @@ cat <<'EOF'
    ██║   ██║   ██║██║   ██║   ██║   ██║██████╔╝█████╗  
    ██║   ██║   ██║██║   ██║   ██║   ██║██╔══██╗██╔══╝  
    ██║   ╚██████╔╝██║   ██║   ╚██████╔╝██████╔╝███████╗
-   ╚═╝    ╚═════╝ ╚═╝   ╚═╝    ╚═════╝ ╚═════╝ ╚══════╝
-                                                       
+   ╚═╝    ╚═════╝ ╚═╝   ╚═╝    ╚═════╝ ╚═════╝ ╚══════╝                                               
 EOF
 
 play_url() {
@@ -151,6 +151,7 @@ select_history() {
     printf "%b\n" "No history yet. Play something with: tuitube <query>" >&2
     return 1
   fi
+  printf 'Opening history file...\n' >&2
 
   [[ $download == true ]] && action=download
 
