@@ -2,6 +2,7 @@
 
 # SCRIPT NAME: tuitube
 # AUTHOR: Harsh Vyapari (@harshv5094)
+# VERSION: v1.0
 
 history_file="$HOME/.tuitube.txt"
 default_audio_dir="$HOME/Music/"
