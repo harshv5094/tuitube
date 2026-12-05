@@ -61,7 +61,6 @@ make install CONFIG_DIR=/etc/xdg
 ```
 tuitube <query>                      # search and play
 tuitube <url>                        # play a URL directly (no search)
-tuitube -s|--search <query>          # same as above
 tuitube -h|--history [filter]        # pick from saved history
 tuitube -d|--download <query|url>    # search (or use a URL) and download
 tuitube -d --path <query>            # choose the download folder with fzf

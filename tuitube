@@ -18,13 +18,11 @@ fi
 usage() {
   printf "%b\n" \
     "Usage: tuitube <query|url>" \
-    "       tuitube -s|--search <query>" \
     "       tuitube -h|--history [filter]" \
     "       tuitube -d|--download <query|url> [-p|--path]" \
     "       tuitube -h|--history -d|--download [filter] [-p|--path]" \
     "" \
     "Options:" \
-    "  -s, --search    Search YouTube (default)" \
     "  -h, --history   Pick from saved history" \
     "  -d, --download  Download the selected item" \
     "  -p, --path      Choose the folder with fzf (default: ~/Music/ audio, ~/Videos/ video)" \
@@ -37,28 +35,14 @@ if [[ $# -eq 0 ]]; then
 fi
 
 mode=search
-mode_set=false
 download=false
 choose_path=false
 query_parts=()
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-  -s | --search)
-    if [[ $mode_set == true && $mode != search ]]; then
-      printf 'Error: --search and --history cannot be combined.\n' >&2
-      exit 1
-    fi
-    mode=search
-    mode_set=true
-    ;;
   -h | --history)
-    if [[ $mode_set == true && $mode != history ]]; then
-      printf 'Error: --search and --history cannot be combined.\n' >&2
-      exit 1
-    fi
     mode=history
-    mode_set=true
     ;;
   -d | --download)
     download=true
