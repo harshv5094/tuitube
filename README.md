@@ -13,6 +13,7 @@ playback uses [mpv](https://mpv.io/), and downloads go through
 
 - Fuzzy search YouTube from the terminal (6 results per query)
 - Play videos in mpv, with a picker for the saved history
+- Jump into Lofi Girl's live streams with `--lofi`, listed from her streams tab
 - Download as MP3 (with thumbnail, metadata and SponsorBlock removal) or MP4
 - Optional folder picker for the download destination (`--path`)
 - Saves played videos to `~/.tuitube.txt` for later
@@ -21,13 +22,13 @@ playback uses [mpv](https://mpv.io/), and downloads go through
 
 ## Dependencies
 
-| Tool     | Needed for                     |
-| -------- | ------------------------------ |
-| `fzf`    | All modes                      |
-| `yt-dlp` | Search and downloads           |
-| `mpv`    | Playback                       |
-| `ffmpeg` | Downloads (conversion)         |
-| `fd`     | Optional, faster folder picker |
+| Tool     | Needed for                              |
+| -------- | --------------------------------------- |
+| `fzf`    | All modes                               |
+| `yt-dlp` | Search, live streams and downloads      |
+| `mpv`    | Playback                                |
+| `ffmpeg` | Downloads (conversion)                  |
+| `fd`     | Optional, faster folder picker          |
 
 Run `make check` to see which ones are missing.
 
@@ -62,6 +63,7 @@ make install CONFIG_DIR=/etc/xdg
 tuitube <query>                      # search and play
 tuitube <url>                        # play a URL directly (no search)
 tuitube -h|--history [filter]        # pick from saved history
+tuitube -l|--lofi                    # list Lofi Girl's live streams
 tuitube -d|--download <query|url>    # search (or use a URL) and download
 tuitube -d --path <query>            # choose the download folder with fzf
 tuitube -h -d [filter]               # download from history
@@ -70,6 +72,7 @@ tuitube --help                       # show help
 
 Downloads default to `~/Music` for audio and `~/Videos` for video.
 Played search results are appended to `~/.tuitube.txt`.
+`--lofi` is playback only: it lists Lofi Girl's live streams and does not save to history.
 
 ## Uninstall
 
