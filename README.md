@@ -59,20 +59,45 @@ make install CONFIG_DIR=/etc/xdg
 
 ## Usage
 
-```
-tuitube <query>                      # search and play
-tuitube <url>                        # play a URL directly (no search)
+```sh
+tuitube <query|url>                  # search and play, or play a URL directly
 tuitube -h|--history [filter]        # pick from saved history
-tuitube -l|--lofi                    # list Lofi Girl's live streams
+tuitube -l|--lofi [filter]           # list and play Lofi Girl's live streams
 tuitube -d|--download <query|url>    # search (or use a URL) and download
 tuitube -d --path <query>            # choose the download folder with fzf
 tuitube -h -d [filter]               # download from history
 tuitube --help                       # show help
 ```
 
-Downloads default to `~/Music` for audio and `~/Videos` for video.
-Played search results are appended to `~/.tuitube.txt`.
-`--lofi` is playback only: it lists Lofi Girl's live streams and does not save to history.
+`[filter]` is used as the initial fzf query, so `tuitube -h chill` opens
+history already filtered to "chill". A URL skips the search entirely and is
+played or downloaded directly.
+
+When downloading, tuitube asks for the format:
+
+- **Audio (mp3)** — saved to `~/Music/`, with thumbnail, metadata and
+  SponsorBlock segments.
+- **Video (mp4)** — saved to `~/Videos/`.
+
+Use `-p`/`--path` to choose a different folder with fzf; you can also type a
+path in the picker. `--path` requires `--download`.
+
+Played videos are appended to `~/.tuitube.txt` so they show up in
+`--history`. `--lofi` is playback only: it lists currently live streams and
+does not save to history.
+
+### Examples
+
+```sh
+tuitube lofi hip hop radio        # search and play
+tuitube https://youtu.be/...      # play a URL directly
+tuitube --history                 # browse everything played before
+tuitube --history chill           # filter history with "chill"
+tuitube --lofi                    # play a live Lofi Girl stream
+tuitube --download <query|url>    # download as mp3 or mp4
+tuitube -d --path <query>         # pick where to save the download
+tuitube -h -d                     # download from history
+```
 
 ## Uninstall
 
