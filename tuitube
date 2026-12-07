@@ -17,14 +17,15 @@ fi
 
 usage() {
   cat <<'EOF'
-Usage: tuitube <query|url>
+Usage: tuitube [query|url]
        tuitube -h|--history [filter]
        tuitube -l|--lofi [filter]
-       tuitube -d|--download <query|url> [-p|--path]
+       tuitube -d|--download [query|url] [-p|--path]
        tuitube -h|--history -d|--download [filter] [-p|--path]
 
 Search YouTube and play a result in mpv, or download it with yt-dlp.
 A URL is played or downloaded directly, without a search.
+With no query or URL, tuitube asks for one.
 
 The optional [filter] is passed to fzf as the initial query.
 
@@ -42,6 +43,7 @@ Downloads:
   SponsorBlock segments. --path requires --download.
 
 Examples:
+  tuitube                         Prompt for a search or URL
   tuitube lofi hip hop radio      Search and play
   tuitube https://youtu.be/...    Play a URL directly
   tuitube --history chill         Pick from history, pre-filtered
@@ -54,11 +56,6 @@ Played videos are saved to ~/.tuitube.txt; --lofi is not saved.
 On WSL, mpv.exe is used for playback when available.
 EOF
 }
-
-if [[ $# -eq 0 ]]; then
-  usage
-  exit 1
-fi
 
 mode=search
 download=false
@@ -129,11 +126,6 @@ if [[ $choose_path == true && $download != true ]]; then
   exit 1
 fi
 
-if [[ $mode == search && -z $query ]]; then
-  usage
-  exit 1
-fi
-
 # Dependencies are only required for the mode being used.
 dependency_list=(fzf)
 if [[ $download == true ]]; then
@@ -169,6 +161,15 @@ cat <<'EOF'
    ██║   ╚██████╔╝██║   ██║   ╚██████╔╝██████╔╝███████╗
    ╚═╝    ╚═════╝ ╚═╝   ╚═╝    ╚═════╝ ╚═════╝ ╚══════╝                                               
 EOF
+
+# With no query or URL, ask for one. This also covers `tuitube -d`.
+if [[ $mode == search && -z $query ]]; then
+  read -r -p 'Search or URL> ' query || true
+  if [[ -z $query ]]; then
+    usage >&2
+    exit 1
+  fi
+fi
 
 play_url() {
   local url="$1"
