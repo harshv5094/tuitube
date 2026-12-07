@@ -12,6 +12,7 @@ playback uses [mpv](https://mpv.io/), and downloads go through
 ## Features
 
 - Fuzzy search YouTube from the terminal (6 results per query)
+- Prompts for a search or URL when run without arguments, including with `-d`
 - Play videos in mpv, with a picker for the saved history
 - Jump into Lofi Girl's live streams with `--lofi`, listed from her streams tab
 - Download as MP3 (with thumbnail, metadata and SponsorBlock removal) or MP4
@@ -60,18 +61,19 @@ make install CONFIG_DIR=/etc/xdg
 ## Usage
 
 ```sh
-tuitube <query|url>                  # search and play, or play a URL directly
+tuitube [query|url]                  # search and play, or play a URL directly
 tuitube -h|--history [filter]        # pick from saved history
 tuitube -l|--lofi [filter]           # list and play Lofi Girl's live streams
-tuitube -d|--download <query|url>    # search (or use a URL) and download
-tuitube -d --path <query>            # choose the download folder with fzf
+tuitube -d|--download [query|url]    # search (or use a URL) and download
+tuitube -d --path [query|url]        # choose the download folder with fzf
 tuitube -h -d [filter]               # download from history
 tuitube --help                       # show help
 ```
 
 `[filter]` is used as the initial fzf query, so `tuitube -h chill` opens
 history already filtered to "chill". A URL skips the search entirely and is
-played or downloaded directly.
+played or downloaded directly. With no query or URL, tuitube asks for one
+(including for `tuitube -d`).
 
 When downloading, tuitube asks for the format:
 
@@ -89,6 +91,7 @@ does not save to history.
 ### Examples
 
 ```sh
+tuitube                           # prompt for a search or URL
 tuitube lofi hip hop radio        # search and play
 tuitube https://youtu.be/...      # play a URL directly
 tuitube --history                 # browse everything played before
