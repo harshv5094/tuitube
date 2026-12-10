@@ -1,0 +1,12 @@
+# tuitube config
+# Installed to: ~/.config/tuitube/config (or $XDG_CONFIG_HOME/tuitube/config)
+# This file is sourced as shell variables by tuitube.
+
+# yt-dlp impersonation target (uses yt-dlp's curl_cffi backend).
+# Helps play YouTube Music / YouTube audio when requests are blocked.
+# Requires the optional Python package `curl_cffi` in yt-dlp's Python env.
+# Set to a target name to impersonate a browser for YouTube requests.
+# Examples: chrome, chrome:windows, firefox, safari
+# Leave empty (or comment out) to disable.
+# You can also override this at runtime with TUITUBE_IMPERSONATE (1/true = chrome).
+impersonate=chrome
