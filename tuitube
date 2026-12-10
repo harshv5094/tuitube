@@ -8,6 +8,20 @@ history_file="$HOME/.tuitube.txt"
 default_audio_dir="$HOME/Music/"
 default_video_dir="$HOME/Videos/"
 
+# Optional config: ~/.config/tuitube/config (shell variables)
+#   impersonate=chrome    # yt-dlp impersonation target (curl_cffi backend)
+config_file="${XDG_CONFIG_HOME:-$HOME/.config}/tuitube/config"
+impersonate=""
+if [[ -r "$config_file" ]]; then
+  # shellcheck source=/dev/null
+  . "$config_file"
+fi
+# Env overrides config. Set to 1/true to use the default browser (chrome).
+impersonate="${TUITUBE_IMPERSONATE:-${impersonate:-}}"
+case "$impersonate" in
+  1|true|yes|on) impersonate="chrome" ;;
+esac
+
 # Player selection. On WSL, prefer the Windows mpv.exe: it decodes and
 # plays audio natively on Windows instead of going through WSLg.
 player=(mpv)
@@ -127,6 +141,12 @@ if [[ $choose_path == true && $download != true ]]; then
 fi
 
 # Dependencies are only required for the mode being used.
+# yt-dlp args shared across search, metadata, and downloads.
+ytdl_args=()
+if [[ -n $impersonate ]]; then
+  ytdl_args+=(--impersonate "$impersonate")
+fi
+
 dependency_list=(fzf)
 if [[ $download == true ]]; then
   dependency_list+=(yt-dlp ffmpeg)
@@ -173,17 +193,25 @@ fi
 
 play_url() {
   local url="$1"
+  local -a mpv_args=()
+  if [[ -n $impersonate ]]; then
+    mpv_args+=(--ytdl-raw-options="impersonate=${impersonate}")
+  fi
+
   if command -v hyprctl &>/dev/null; then
-    hyprctl dispatch "hl.dsp.exec_cmd('mpv $url', { workspace = 10 })"
+    local cmd
+    cmd="$(printf '%q ' "${player[@]}" "${mpv_args[@]}" "$url")"
+    cmd=${cmd% }
+    hyprctl dispatch "hl.dsp.exec_cmd('${cmd}', { workspace = 10 })"
   else
-    "${player[@]}" "$url"
+    "${player[@]}" "${mpv_args[@]}" "$url"
   fi
 }
 
 # Function to fetch search results
 search_youtube() {
   local search_query="$1"
-  yt-dlp "ytsearch6:${search_query}" \
+  yt-dlp "${ytdl_args[@]}" "ytsearch6:${search_query}" \
     --flat-playlist \
     --print $'%(id)s\t%(title)s\t%(channel)s\t%(duration_string)s' \
     --playlist-end 6 \
@@ -196,7 +224,7 @@ lofi_streams_url="https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow/strea
 
 # Function to fetch the currently live streams
 search_lofi_streams() {
-  yt-dlp --flat-playlist \
+  yt-dlp "${ytdl_args[@]}" --flat-playlist \
     --match-filter "live_status = is_live" \
     --print $'%(id)s\t%(title)s' \
     --skip-download \
@@ -333,7 +361,7 @@ download_audio() {
   local url="$1"
   local dir="${2%/}"
   printf 'Downloading audio to: %s\n' "$dir"
-  yt-dlp -x \
+  yt-dlp "${ytdl_args[@]}" -x \
     --audio-format mp3 \
     --audio-quality 0 \
     --convert-thumbnails jpg \
@@ -351,7 +379,7 @@ download_video() {
   local url="$1"
   local dir="${2%/}"
   printf 'Downloading video to: %s\n' "$dir"
-  yt-dlp -f "bv*+ba/b" \
+  yt-dlp "${ytdl_args[@]}" -f "bv*+ba/b" \
     --merge-output-format mp4 \
     --convert-thumbnails jpg \
     --embed-thumbnail \
@@ -385,7 +413,7 @@ else
   if is_direct_url "$query"; then
     video_url="$query"
     [[ $video_url =~ ^https?:// ]] || video_url="https://$video_url"
-    video_title=$(yt-dlp --get-title --no-warnings --no-playlist "$video_url" 2>/dev/null)
+    video_title=$(yt-dlp "${ytdl_args[@]}" --get-title --no-warnings --no-playlist "$video_url" 2>/dev/null)
     [[ -n $video_title ]] || video_title="$video_url"
   else
     selected=$(select_search_result) || exit 1

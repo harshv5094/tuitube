@@ -19,6 +19,7 @@ playback uses [mpv](https://mpv.io/), and downloads go through
 - Optional folder picker for the download destination (`--path`)
 - Saves played videos to `~/.tuitube.txt` for later
 - Bundled mpv config with YouTube format limits and SponsorBlock
+- Optional yt-dlp impersonation (via config/env) for tougher YouTube cases
 - On WSL, prefers `mpv.exe` so playback happens natively on Windows
 
 ## Dependencies
@@ -30,8 +31,9 @@ playback uses [mpv](https://mpv.io/), and downloads go through
 | `mpv`    | Playback                                |
 | `ffmpeg` | Downloads (conversion)                  |
 | `fd`     | Optional, faster folder picker          |
+| `curl_cffi` (Python) | Optional, for yt-dlp impersonation (helps play YouTube Music / YouTube audio when requests are blocked) |
 
-Run `make check` to see which ones are missing.
+Run `make check` to see which required command-line tools are missing. For `curl_cffi`, install it into the same Python environment yt-dlp uses (e.g. `python3 -m pip install curl_cffi`).
 
 ## Install
 
@@ -41,8 +43,10 @@ cd tuitube
 make install
 ```
 
-This installs the script to `~/.local/bin/tuitube` and copies the bundled
-mpv config to `~/.config/mpv`. Make sure `~/.local/bin` is on your `PATH`.
+This installs the script to `~/.local/bin/tuitube`, copies the bundled
+mpv config to `~/.config/mpv`, and installs `config.example` to
+`~/.config/tuitube/` (creating `config` if missing). Make sure
+`~/.local/bin` is on your `PATH`.
 
 To install only one part:
 
@@ -87,6 +91,29 @@ path in the picker. `--path` requires `--download`.
 Played videos are appended to `~/.tuitube.txt` so they show up in
 `--history`. `--lofi` is playback only: it lists currently live streams and
 does not save to history.
+
+### Config
+
+`make install` copies `config.example` to `~/.config/tuitube/config` (or
+`$XDG_CONFIG_HOME/tuitube/config`) if it doesn't exist, and always keeps a
+reference copy at `~/.config/tuitube/config.example`. `make uninstall` does
+**not** remove the config.
+
+The config is sourced as shell variables:
+
+```sh
+# ~/.config/tuitube/config
+# yt-dlp impersonation target (requires yt-dlp's curl_cffi backend)
+impersonate=chrome
+```
+
+Set `impersonate` to a yt-dlp target (e.g. `chrome`, `chrome:windows`,
+`firefox`, `safari`) or leave it empty to disable. You can also override at
+runtime with `TUITUBE_IMPERSONATE` (`1`/`true` = `chrome`).
+
+Note: `yt-dlp --impersonate` uses the Python `curl_cffi` backend (see
+`yt-dlp --list-impersonate-targets`); the standalone `curl-impersonate` binary
+is not used by yt-dlp.
 
 ### Examples
 
