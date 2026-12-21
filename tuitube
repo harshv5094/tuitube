@@ -199,10 +199,13 @@ play_url() {
   fi
 
   if command -v hyprctl &>/dev/null; then
-    local cmd
+    local cmd lua_cmd
     cmd="$(printf '%q ' "${player[@]}" "${mpv_args[@]}" "$url")"
     cmd=${cmd% }
-    hyprctl dispatch "hl.dsp.exec_cmd('${cmd}', { workspace = 10 })"
+    # Escape the shell-quoted command for the Lua string hyprctl evaluates.
+    lua_cmd=${cmd//\\/\\\\}
+    lua_cmd=${lua_cmd//\'/\\\'}
+    hyprctl dispatch "hl.dsp.exec_cmd('${lua_cmd}', { workspace = 10 })"
   else
     "${player[@]}" "${mpv_args[@]}" "$url"
   fi
